@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="clear">
+<defs><radialGradient id="sun" cx="32%" cy="25%" r="85%"><stop stop-color="#ffebac"/><stop offset=".42" stop-color="#fbd36b"/><stop offset="1" stop-color="#eaa03b"/></radialGradient>
+
+
+
+
+
+
+</defs>
+<g transform="translate(80 80) scale(1.04)"><path d="M0 -46 L0 -56" stroke="#edb64e" stroke-width="6" stroke-linecap="round" transform="rotate(0)"/><path d="M0 -46 L0 -56" stroke="#edb64e" stroke-width="6" stroke-linecap="round" transform="rotate(45)"/><path d="M0 -46 L0 -56" stroke="#edb64e" stroke-width="6" stroke-linecap="round" transform="rotate(90)"/><path d="M0 -46 L0 -56" stroke="#edb64e" stroke-width="6" stroke-linecap="round" transform="rotate(135)"/><path d="M0 -46 L0 -56" stroke="#edb64e" stroke-width="6" stroke-linecap="round" transform="rotate(180)"/><path d="M0 -46 L0 -56" stroke="#edb64e" stroke-width="6" stroke-linecap="round" transform="rotate(225)"/><path d="M0 -46 L0 -56" stroke="#edb64e" stroke-width="6" stroke-linecap="round" transform="rotate(270)"/><path d="M0 -46 L0 -56" stroke="#edb64e" stroke-width="6" stroke-linecap="round" transform="rotate(315)"/><circle r="37" fill="url(#sun)"/></g>
+</svg>

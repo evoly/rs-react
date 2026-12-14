@@ -1,20 +1,41 @@
-/**
- * Placeholder starting point.
- *
- * This is a coaching starter, not a finished app. Do NOT ask the AI to fill in
- * the whole Weather Dashboard here — read TASK.md, plan the approach with your
- * assistant, and build it in small, understood steps. Replace this component as
- * you go, and record each decision in CHANGELOG.md.
- */
+import { useEffect, useState } from 'react';
+import { type CurrentWeather } from './types/weather.ts';
+import { fetchCurrentLocationWeather, fetchWeatherByCity } from './api/openMeteo.ts';
+import { SearchBar } from './components/SearchBar/SearchBar';
+import { WeatherCard } from './components/WeatherCard/WeatherCard';
+import './app.css';
+
 export function App() {
+  const [weather, setWeather] = useState<CurrentWeather | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchCurrentLocationWeather()
+      .then(setWeather)
+      .catch((err: Error) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const handleSearch = async (searchCity: string) => {
+    setError(null);
+    setLoading(true);
+    try {
+      const result = await fetchWeatherByCity(searchCity);
+      setWeather(result);
+    } catch (err) {
+      setWeather(null);
+      setError((err as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <main>
-      <h1>Weather Dashboard — start here</h1>
-      <p>
-        Open <code>TASK.md</code> for the requirements, then work through them with your AI
-        assistant as a coach (see <code>CLAUDE.md</code>). Log every decision in{' '}
-        <code>CHANGELOG.md</code>.
-      </p>
+    <main className="app-container">
+      <h1>Weather Dashboard</h1>
+      <SearchBar onSearch={handleSearch} loading={loading} />
+      <WeatherCard weather={weather} loading={loading} error={error} />
     </main>
   );
 }
