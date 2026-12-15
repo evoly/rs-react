@@ -16,4 +16,5 @@ export interface CurrentWeather {
   weatherType: WeatherType;
   condition: string;
   updatedAt: string;
+  unit: string;
 }

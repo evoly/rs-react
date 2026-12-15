@@ -156,22 +156,24 @@ export async function geocodeCity(query: string): Promise<LocationData> {
 }
 
 // Fetch weather by city name (input)
-export async function fetchWeatherByCity(city: string): Promise<CurrentWeather> {
+export async function fetchWeatherByCity(city: string, unit: string): Promise<CurrentWeather> {
   const location = await geocodeCity(city);
-  return fetchWeatherByCoords(location.lat, location.lon, location.city);
+  return fetchWeatherByCoords(location.lat, location.lon, location.city, unit);
 }
 
 export async function fetchWeatherByCoords(
   lat: number,
   lon: number,
   city: string,
+  unit: string = 'celsius',
+  signal?: AbortSignal,
 ): Promise<CurrentWeather> {
   const url =
     `https://api.open-meteo.com/v1/forecast?` +
     `latitude=${lat}&longitude=${lon}` +
-    `&current=temperature_2m,weather_code&timezone=auto`;
+    `&current=temperature_2m,weather_code&timezone=auto&&temperature_unit=${unit}`;
 
-  const response = await fetch(url);
+  const response = await fetch(url, { signal });
   if (!response.ok) {
     throw new Error(`Weather request failed: HTTP ${response.status}`);
   }
@@ -196,6 +198,7 @@ export async function fetchWeatherByCoords(
     weatherType,
     condition: getWeatherLabel(weatherType),
     updatedAt: new Date().toISOString(),
+    unit,
   };
 }
 
@@ -204,9 +207,9 @@ export async function fetchCurrentLocationWeather(): Promise<CurrentWeather> {
   return fetchWeatherByCoords(location.lat, location.lon, location.city);
 }
 
-export function fetchWeather(input?: string): Promise<CurrentWeather> {
+export function fetchWeather(input?: string, unit: string = 'celsius'): Promise<CurrentWeather> {
   if (input && input.trim()) {
-    return fetchWeatherByCity(input);
+    return fetchWeatherByCity(input, unit);
   }
   return fetchCurrentLocationWeather();
 }

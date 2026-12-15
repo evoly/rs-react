@@ -3,9 +3,11 @@ import { useState } from 'react';
 interface SearchBarProps {
   onSearch: (city: string) => void;
   loading: boolean;
+  unit: 'celsius' | 'fahrenheit';
+  onUnitChange: (unit: 'celsius' | 'fahrenheit') => void;
 }
 
-export const SearchBar = ({ onSearch, loading }: SearchBarProps) => {
+export const SearchBar = ({ onSearch, loading, unit, onUnitChange }: SearchBarProps) => {
   const [city, setCity] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -30,10 +32,20 @@ export const SearchBar = ({ onSearch, loading }: SearchBarProps) => {
         disabled={loading}
       />
       <fieldset className="unit-toggle" aria-label="Temperature unit">
-        <button className="unit-btn active" type="button">
+        <button
+          className={`unit-btn ${unit === 'celsius' ? 'active' : ''}`}
+          type="button"
+          onClick={() => onUnitChange('celsius')}
+          aria-pressed={unit === 'celsius'}
+        >
           °C
         </button>
-        <button className="unit-btn" type="button">
+        <button
+          className={`unit-btn ${unit === 'fahrenheit' ? 'active' : ''}`}
+          type="button"
+          onClick={() => onUnitChange('fahrenheit')}
+          aria-pressed={unit === 'fahrenheit'}
+        >
           °F
         </button>
       </fieldset>
