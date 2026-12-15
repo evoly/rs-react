@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { updateRefetch, type SavedLocation } from '../../savedLocations';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 import { fetchWeatherByCoords } from '../../api/openMeteo';
@@ -153,14 +153,20 @@ describe('Failed and interrupted weather refreshes', () => {
     );
   });
 
-  it('shows progress and aborts a pending request on unmount', async () => {
-    fetchWeather.mockReturnValueOnce(new Promise(() => {}));
+  it('aborts on unmount and ignores a late refresh failure', async () => {
+    let rejectRefresh!: (error: Error) => void;
+    fetchWeather.mockReturnValueOnce(
+      new Promise((_, reject) => {
+        rejectRefresh = reject;
+      }),
+    );
 
-    const { user, unmount } = setup();
+    const { user, unmount, onRefreshed } = setup();
 
     await user.click(refresh());
 
     expect(refresh()).toHaveAttribute('aria-busy', 'true');
+    expect(refresh()).toBeDisabled();
     expect(screen.getByText('Refreshing…')).toBeVisible();
 
     const signal = fetchWeather.mock.calls[0][4];
@@ -170,6 +176,8 @@ describe('Failed and interrupted weather refreshes', () => {
     unmount();
 
     expect(signal?.aborted).toBe(true);
+    await act(() => rejectRefresh(new Error('Late response')));
+    expect(onRefreshed).toHaveBeenCalledExactlyOnceWith(city.id, { status: 'loading' });
   });
 });
 

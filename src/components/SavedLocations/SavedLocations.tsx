@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 import { fetchWeatherByCoords, getWeatherType } from '../../api/openMeteo';
 import { type SavedLocation, type RefetchUpdate, cacheWeather } from '../../savedLocations';
 
@@ -75,27 +75,29 @@ interface SavedLocationsItemProps extends SavedLocation {
 }
 
 const SavedLocationsItem = ({ onDelete, onRefreshed, ...location }: SavedLocationsItemProps) => {
-  const active = useRef<AbortController | null>(null);
   const { name: city, latitude, longitude, units, status, id } = location;
   const refreshing = status === 'loading';
   const unit = units === 'metric' ? 'celsius' : 'fahrenheit';
+  const reportResult = useEffectEvent(onRefreshed);
 
-  useEffect(() => () => active.current?.abort(), []);
-
-  const handleRefresh = async () => {
-    active.current?.abort();
+  useEffect(() => {
+    if (!refreshing) return;
     const controller = new AbortController();
-    active.current = controller;
-    onRefreshed(id, { status: 'loading' });
-    try {
-      const result = await fetchWeatherByCoords(latitude, longitude, city, unit, controller.signal);
-      if (!controller.signal.aborted)
-        onRefreshed(id, { status: 'success', weather: cacheWeather(result) });
-    } catch {
-      if (!controller.signal.aborted)
-        onRefreshed(id, { status: 'error', error: 'Could not refresh ' + city + '. Try again.' });
-    }
-  };
+    const { signal } = controller;
+
+    fetchWeatherByCoords(latitude, longitude, city, unit, signal).then(
+      (result) => {
+        if (!signal.aborted) reportResult(id, { status: 'success', weather: cacheWeather(result) });
+      },
+      () => {
+        if (signal.aborted) return;
+        const error = `Could not refresh ${city}. Try again.`;
+        reportResult(id, { status: 'error', error });
+      },
+    );
+
+    return () => controller.abort();
+  }, [refreshing, id, latitude, longitude, city, unit]);
 
   return (
     <li className="saved-locations-item">
@@ -103,7 +105,8 @@ const SavedLocationsItem = ({ onDelete, onRefreshed, ...location }: SavedLocatio
       <button
         type="button"
         className="location-button location-refresh"
-        onClick={handleRefresh}
+        onClick={() => onRefreshed(id, { status: 'loading' })}
+        disabled={refreshing}
         aria-busy={refreshing}
         aria-label={`Refresh weather for ${city}`}
       >

@@ -12,30 +12,40 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [unit, setUnit] = useState<'celsius' | 'fahrenheit'>('celsius');
+  const [search, setSearch] = useState<{ city: string; unit: typeof unit } | null>(null);
   const [shouldThrow, setShouldThrow] = useState(false);
 
   const { locations, storageError, addLocation, deleteLocation, updateLocation } =
     useSavedLocations();
 
   useEffect(() => {
-    fetchCurrentLocationWeather()
-      .then(setWeather)
-      .catch((err: Error) => setError(err.message))
-      .finally(() => setLoading(false));
-  }, []);
+    const controller = new AbortController();
+    const { signal } = controller;
 
-  const handleSearch = async (searchCity: string) => {
+    // Let Strict Mode clean up its first effect before starting network requests.
+    queueMicrotask(async () => {
+      if (signal.aborted) return;
+      try {
+        const result = search
+          ? await fetchWeatherByCity(search.city, search.unit, signal)
+          : await fetchCurrentLocationWeather(signal);
+        if (!signal.aborted) setWeather(result);
+      } catch (err) {
+        if (signal.aborted) return;
+        setWeather(null);
+        setError(err instanceof Error ? err.message : 'Could not load weather. Try again.');
+      } finally {
+        if (!signal.aborted) setLoading(false);
+      }
+    });
+
+    return () => controller.abort();
+  }, [search]);
+
+  const handleSearch = (city: string) => {
     setError(null);
     setLoading(true);
-    try {
-      const result = await fetchWeatherByCity(searchCity, unit);
-      setWeather(result);
-    } catch (err) {
-      setWeather(null);
-      setError((err as Error).message);
-    } finally {
-      setLoading(false);
-    }
+    setSearch({ city, unit });
   };
 
   if (shouldThrow) {

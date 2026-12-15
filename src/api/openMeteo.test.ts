@@ -2,6 +2,7 @@ import { vi } from 'vitest';
 import {
   fetchLocation,
   fetchWeather,
+  fetchWeatherByCity,
   fetchWeatherByCoords,
   geocodeCity,
   getWeatherType,
@@ -72,6 +73,20 @@ it('geocodes a city and requests the selected unit', async () => {
     city: 'New York',
     temperature: 9,
     condition: 'Rain',
+  });
+});
+
+it('skips the forecast if geocoding returns after cancellation', async () => {
+  const controller = new AbortController();
+  const city = { name: 'London', latitude: 51.5, longitude: -0.12 };
+  request.mockResolvedValueOnce(Response.json({ results: [city] }));
+
+  const pending = fetchWeatherByCity(city.name, 'celsius', controller.signal);
+  controller.abort();
+
+  await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+  expect(request).toHaveBeenCalledExactlyOnceWith(expect.any(String), {
+    signal: controller.signal,
   });
 });
 

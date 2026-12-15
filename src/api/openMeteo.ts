@@ -102,11 +102,12 @@ const locationServices: IpService[] = [ipinfo, ipwho];
 
 export async function fetchLocation(
   services: IpService[] = locationServices,
+  signal?: AbortSignal,
 ): Promise<LocationData> {
   try {
     return await Promise.any(
       services.map(async (service) => {
-        const res = await fetch(service.url);
+        const res = await fetch(service.url, { signal });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         const location = service.parse(data);
@@ -119,12 +120,13 @@ export async function fetchLocation(
       }),
     );
   } catch {
+    signal?.throwIfAborted();
     throw new Error('Failed to determine user location');
   }
 }
 
 // Turn a free-text city name into coordinates
-export async function geocodeCity(query: string): Promise<LocationData> {
+export async function geocodeCity(query: string, signal?: AbortSignal): Promise<LocationData> {
   const trimmed = query.trim();
   if (!trimmed) {
     throw new Error('Enter a city name');
@@ -135,7 +137,7 @@ export async function geocodeCity(query: string): Promise<LocationData> {
     `name=${encodeURIComponent(trimmed)}` +
     `&count=1&language=en&format=json`;
 
-  const response = await fetch(url);
+  const response = await fetch(url, { signal });
   if (!response.ok) {
     throw new Error(`Geocoding request failed: HTTP ${response.status}`);
   }
@@ -156,9 +158,13 @@ export async function geocodeCity(query: string): Promise<LocationData> {
 }
 
 // Fetch weather by city name (input)
-export async function fetchWeatherByCity(city: string, unit: string): Promise<CurrentWeather> {
-  const location = await geocodeCity(city);
-  return fetchWeatherByCoords(location.lat, location.lon, location.city, unit);
+export async function fetchWeatherByCity(
+  city: string,
+  unit: string,
+  signal?: AbortSignal,
+): Promise<CurrentWeather> {
+  const location = await geocodeCity(city, signal);
+  return fetchWeatherByCoords(location.lat, location.lon, location.city, unit, signal);
 }
 
 export async function fetchWeatherByCoords(
@@ -168,6 +174,7 @@ export async function fetchWeatherByCoords(
   unit: string = 'celsius',
   signal?: AbortSignal,
 ): Promise<CurrentWeather> {
+  signal?.throwIfAborted();
   const url =
     `https://api.open-meteo.com/v1/forecast?` +
     `latitude=${lat}&longitude=${lon}` +
@@ -180,7 +187,6 @@ export async function fetchWeatherByCoords(
 
   const data = await response.json();
   const current = data?.current;
-  console.log('data', data);
 
   if (!current || typeof current.temperature_2m !== 'number') {
     throw new Error('No current weather data');
@@ -202,9 +208,9 @@ export async function fetchWeatherByCoords(
   };
 }
 
-export async function fetchCurrentLocationWeather(): Promise<CurrentWeather> {
-  const location = await fetchLocation();
-  return fetchWeatherByCoords(location.lat, location.lon, location.city);
+export async function fetchCurrentLocationWeather(signal?: AbortSignal): Promise<CurrentWeather> {
+  const location = await fetchLocation(locationServices, signal);
+  return fetchWeatherByCoords(location.lat, location.lon, location.city, 'celsius', signal);
 }
 
 export function fetchWeather(input?: string, unit: string = 'celsius'): Promise<CurrentWeather> {
