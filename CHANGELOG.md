@@ -65,3 +65,35 @@
 - **Decision & justification** — I want to refresh one city while another is loading. Each effect owns its own `AbortController` so the browser can stop downloading an obsolete response and release resources.
 - **Concepts explained** — Cleanup aborts the old request. Checking `signal.aborted` also protects the screen if an old response still arrives. A regression test reproduces a late 9°C refresh that used to overwrite a newly saved 12°C reading.
 - **TODO** — The request checks from the earlier entry are complete. Strict Mode started one initial forecast, removing Helsinki left London’s refresh running, and all 55 tests passed.
+
+## 2026-12-15 — Initial status of a saved location
+
+- **Did** — Revisited the earlier `idle` decision and checked how `toSavedLocation` and `restoreLocations` set the status.
+- **Options considered** — Use `idle` until the first manual refresh or count the initial search as the first successful request.
+- **Decision & justification** — I chose `success` because the initial search is part of the location’s lifecycle. When I save the location, the card already has valid weather data.
+- **Concepts explained** — This matches how the app handles an interrupted refresh on reload. It restores `success` with cached weather and `idle` without it.
+- **TODO** — Test both reload cases.
+
+## 2026-12-15 — Error boundary placement
+
+- **Did** — Traced the test button from the click in `App` to the fallback rendered by `ErrorBoundary` in `main.tsx`.
+- **Options considered** — Wrap the whole dashboard or place separate boundaries around the weather and saved locations sections.
+- **Decision & justification** — I placed one boundary above `App` because both sections depend on it to render. If `App` itself throws, boundaries inside it cannot catch that error. I want the user to see a message explaining that something went wrong.
+- **Concepts explained** — The click sets `shouldThrow`. `App` throws on the next render, and the boundary logs the error and displays its fallback. The trade-off is that a render error in one widget also hides the other widget.
+- **TODO** — The placement decision is complete.
+
+## 2026-12-15 — What the component tests verify
+
+- **Did** — Reviewed the [failed refresh test](src/components/SavedLocations/SavedLocations.test.tsx#L138-L154). When London’s refresh fails, the user sees an error and the previous temperature of 8°C.
+- **Options considered** — Check the rendered result and public callbacks or inspect the component’s internal state.
+- **Decision & justification** — I test observable behavior. If I switch from `useState` to `useReducer` and the behavior and public interface stay the same, the component tests should still pass.
+- **Concepts explained** — The alert, temperature and `onRefreshed` callback are observable. The choice of state hook is an implementation detail. Vitest mocks let the test simulate a failed request without accessing the network.
+- **TODO** — The testing strategy is documented. The two interrupted refresh cases above still need tests.
+
+## 2026-12-15 — Component refactoring and storage updates
+
+- **Did** — The AI-assisted refactor in `293bf33` extracted `WeatherSearch` and `UnitToggle` and split two test suites. In `9c661cf`, storage writes moved into an effect in `useLocalStorage`.
+- **Options considered** — Write to storage while calculating the next state or persist the value after React commits the update.
+- **Decision & justification** — I kept browser storage in `useLocalStorage` and saved location operations in `useSavedLocations` so they remain easy to reuse and test separately.
+- **Concepts explained** — React can call an updater twice in Strict Mode. Two batched increments previously caused four writes. The updater now only calculates state, and the effect writes the final value once.
+- **TODO** — Verification complete. All 57 tests passed with 92% statement coverage. Lint, formatting and the production build passed.
