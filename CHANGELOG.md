@@ -55,3 +55,13 @@
 - **Decision & justification** — I chose Vitest mocks because I wanted to check how the component responds to a successful or failed refresh. Mocking fetchWeatherByCoords lets me control both outcomes without running fetch.
 - **Concepts explained** — A failed refresh can show an error beside the last known temperature. A child that throws during rendering triggers the boundary’s fallback.
 - **TODO** — Record the reasons for the boundary placement and test strategy. Add a test for reloading during a refresh, both with and without cached weather.
+
+> **2026-12-15 — Note.** The student updated the decision log directly in commits `5bcc075` and `83b8ce2`.
+
+## 2026-12-15 — Search and refresh cleanup
+
+- **Did** — The AI-assisted patch moved weather requests into effects. Submitting the form captures the city and unit. Clicking Refresh sets only that row to `loading` and disables its refresh button.
+- **Options considered** — Queue requests or let each row refresh independently. Ignore late responses or cancel the underlying request as well. See [Feature 6](docs/TASK.md#feature-6-data-fetching-via-useeffect-10-points).
+- **Decision & justification** — I want to refresh one city while another is loading. Each effect owns its own `AbortController` so the browser can stop downloading an obsolete response and release resources.
+- **Concepts explained** — Cleanup aborts the old request. Checking `signal.aborted` also protects the screen if an old response still arrives. A regression test reproduces a late 9°C refresh that used to overwrite a newly saved 12°C reading.
+- **TODO** — The request checks from the earlier entry are complete. Strict Mode started one initial forecast, removing Helsinki left London’s refresh running, and all 55 tests passed.
