@@ -50,7 +50,7 @@ const weatherRanges: WeatherRange[] = [
 
 const weatherLabels: Record<WeatherType, string> = {
   clear: 'Clear',
-  'partly-cloudy': 'Partly cloudy',
+  'partly-cloudy': 'Partly-cloudy',
   cloudy: 'Cloudy',
   rain: 'Rain',
   snow: 'Snow',
@@ -178,6 +178,7 @@ export async function fetchWeatherByCoords(
 
   const data = await response.json();
   const current = data?.current;
+  console.log('data', data);
 
   if (!current || typeof current.temperature_2m !== 'number') {
     throw new Error('No current weather data');
