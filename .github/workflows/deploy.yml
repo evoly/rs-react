@@ -3,7 +3,7 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches:
-      - functional-components # Or your working branch name (e.g., functional-components_evoly)
+      - functional-components_evoly
   workflow_dispatch: # Allows manual runs from the GitHub Actions tab
 
 permissions:
