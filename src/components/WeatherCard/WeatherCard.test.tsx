@@ -70,13 +70,13 @@ describe('WeatherCard saving', () => {
     await user.click(screen.getByRole('button', { name: /save location/iu }));
 
     expect(onSave).toHaveBeenCalledExactlyOnceWith({
-      city: weather.city,
-      lat: weather.lat,
-      lon: weather.lon,
-      temperature: weather.temperature,
-      weatherType: weather.weatherType,
-      updatedAt: weather.updatedAt,
-      unit: weather.unit,
+      id: '59.33:18.07:metric',
+      name: weather.city,
+      latitude: weather.lat,
+      longitude: weather.lon,
+      units: 'metric',
+      status: 'success',
+      weather: { code: 3, tempC: 2, fetchedAt: Date.parse(weather.updatedAt) },
     });
   });
 });

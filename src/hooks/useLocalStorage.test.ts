@@ -15,7 +15,7 @@ afterEach(() => {
   localStorage.removeItem(key);
 });
 
-describe('useLocalStorage', () => {
+describe('useLocalStorage reads', () => {
   it('uses the initial value for a missing key', () => {
     expect(setup().current[0]).toBe(0);
   });
@@ -39,7 +39,9 @@ describe('useLocalStorage', () => {
 
     expect(setup().current[0]).toBe(0);
   });
+});
 
+describe('useLocalStorage writes', () => {
   it('persists direct and functional updates', () => {
     const result = setup();
 

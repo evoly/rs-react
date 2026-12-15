@@ -1,39 +1,47 @@
+import { useState } from 'react';
+import { updateRefetch, type SavedLocation } from '../../savedLocations';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 import { fetchWeatherByCoords } from '../../api/openMeteo';
 import { SavedLocations } from './SavedLocations';
 
-vi.mock('../../api/openMeteo', () => ({
+vi.mock('../../api/openMeteo', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../api/openMeteo')>()),
   fetchWeatherByCoords: vi.fn(),
 }));
 
 const fetchWeather = vi.mocked(fetchWeatherByCoords);
 
 const city = {
-  city: 'London',
-  lat: 51.5,
-  lon: -0.12,
-  unit: 'celsius',
-  temperature: 8,
-  weatherType: 'cloudy',
-  updatedAt: '2026-01-26T14:00:00Z',
-};
-
-function setup(locations = [city], storageError = false) {
+  id: 'london',
+  name: 'London',
+  latitude: 51.5,
+  longitude: -0.12,
+  units: 'metric',
+  status: 'success',
+  weather: { tempC: 8, code: 3, fetchedAt: Date.parse('2026-01-26T14:00:00Z') },
+} as const;
+function setup(locations: SavedLocation[] = [city], storageError = false) {
   const user = userEvent.setup();
   const onDelete = vi.fn();
   const onRefreshed = vi.fn();
 
-  const { unmount } = render(
-    <SavedLocations
-      locations={locations}
-      storageError={storageError}
-      onDelete={onDelete}
-      onRefreshed={onRefreshed}
-    />,
-  );
-
+  function List() {
+    const [items, setItems] = useState(locations);
+    return (
+      <SavedLocations
+        locations={items}
+        storageError={storageError}
+        onDelete={onDelete}
+        onRefreshed={(id, update) => {
+          onRefreshed(id, update);
+          setItems((prev) => updateRefetch(prev, id, update));
+        }}
+      />
+    );
+  }
+  const { unmount } = render(<List />);
   return { user, onDelete, onRefreshed, unmount };
 }
 
@@ -56,12 +64,21 @@ describe('SavedLocations', () => {
     expect(screen.getByText('8°C')).toBeVisible();
   });
 
+  it('lists a location with no cached weather without requesting an icon', () => {
+    setup([{ ...city, weather: undefined, status: 'idle' }]);
+
+    expect(screen.getByRole('list')).toContainElement(screen.getByRole('listitem'));
+    expect(screen.getByText('Refresh for weather')).toBeVisible();
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+  });
+
   it('removes only the selected location', async () => {
     const paris = {
       ...city,
-      city: 'Paris',
-      lat: 48.86,
-      lon: 2.35,
+      id: 'paris',
+      name: 'Paris',
+      latitude: 48.86,
+      longitude: 2.35,
     };
 
     const { user, onDelete } = setup([city, paris]);
@@ -78,7 +95,7 @@ describe('SavedLocations', () => {
 
 const refresh = () => screen.getByRole('button', { name: 'Refresh weather for London' });
 
-describe('Refreshing saved weather', () => {
+describe('Successful weather refresh', () => {
   it('requests the saved coordinates and passes updated weather to the parent', async () => {
     const changes = {
       temperature: 10,
@@ -87,7 +104,10 @@ describe('Refreshing saved weather', () => {
     };
 
     fetchWeather.mockResolvedValueOnce({
-      ...city,
+      city: city.name,
+      lat: city.latitude,
+      lon: city.longitude,
+      unit: 'celsius',
       ...changes,
       weatherCode: 61,
       condition: 'Rain',
@@ -98,21 +118,23 @@ describe('Refreshing saved weather', () => {
     await user.click(refresh());
 
     expect(fetchWeather).toHaveBeenCalledExactlyOnceWith(
-      city.lat,
-      city.lon,
-      city.city,
-      city.unit,
+      city.latitude,
+      city.longitude,
+      city.name,
+      'celsius',
       expect.any(AbortSignal),
     );
 
-    expect(onRefreshed).toHaveBeenCalledExactlyOnceWith({
-      ...city,
-      ...changes,
+    expect(onRefreshed).toHaveBeenLastCalledWith(city.id, {
+      status: 'success',
+      weather: { tempC: 10, code: 61, fetchedAt: Date.parse(changes.updatedAt) },
     });
 
     expect(refresh()).toHaveAttribute('aria-busy', 'false');
   });
+});
 
+describe('Failed and interrupted weather refreshes', () => {
   it('keeps the previous temperature on failure', async () => {
     fetchWeather.mockRejectedValueOnce(new Error('Offline'));
 
@@ -125,7 +147,10 @@ describe('Refreshing saved weather', () => {
     );
 
     expect(screen.getByText('8°C')).toBeVisible();
-    expect(onRefreshed).not.toHaveBeenCalled();
+    expect(onRefreshed).toHaveBeenLastCalledWith(
+      city.id,
+      expect.objectContaining({ status: 'error' }),
+    );
   });
 
   it('shows progress and aborts a pending request on unmount', async () => {
@@ -146,4 +171,10 @@ describe('Refreshing saved weather', () => {
 
     expect(signal?.aborted).toBe(true);
   });
+});
+
+it('derives the clear icon from code zero and displays imperial units', () => {
+  setup([{ ...city, units: 'imperial', weather: { ...city.weather, tempC: 10, code: 0 } }]);
+  expect(screen.getByAltText('clear')).toHaveAttribute('src', './images/clear.svg');
+  expect(screen.getByText('50°F')).toBeVisible();
 });
