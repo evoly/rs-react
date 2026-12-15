@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="partly cloudy">
+<defs><radialGradient id="sun" cx="32%" cy="25%" r="85%"><stop stop-color="#ffebac"/><stop offset=".42" stop-color="#fbd36b"/><stop offset="1" stop-color="#eaa03b"/></radialGradient>
+
+<linearGradient id="back" x1=".2" y1="0" x2=".65" y2="1"><stop stop-color="#f4f7fb"/><stop offset=".38" stop-color="#d9e4f0"/><stop offset=".75" stop-color="#afc3db"/><stop offset="1" stop-color="#849fbe"/></linearGradient>
+<linearGradient id="front" x1=".22" y1="0" x2=".65" y2="1"><stop stop-color="#fdfefe"/><stop offset=".36" stop-color="#e5edf6"/><stop offset=".72" stop-color="#bbd0e5"/><stop offset="1" stop-color="#90accd"/></linearGradient>
+<radialGradient id="puff" cx="38%" cy="20%" r="88%"><stop stop-color="#fbfdff"/><stop offset=".43" stop-color="#dbe7f3"/><stop offset="1" stop-color="#a2b9d4"/></radialGradient>
+
+
+</defs>
+<g transform="translate(105 54) scale(0.7)"><path d="M0 -46 L0 -56" stroke="#edb64e" stroke-width="6" stroke-linecap="round" transform="rotate(0)"/><path d="M0 -46 L0 -56" stroke="#edb64e" stroke-width="6" stroke-linecap="round" transform="rotate(45)"/><path d="M0 -46 L0 -56" stroke="#edb64e" stroke-width="6" stroke-linecap="round" transform="rotate(90)"/><path d="M0 -46 L0 -56" stroke="#edb64e" stroke-width="6" stroke-linecap="round" transform="rotate(135)"/><path d="M0 -46 L0 -56" stroke="#edb64e" stroke-width="6" stroke-linecap="round" transform="rotate(180)"/><path d="M0 -46 L0 -56" stroke="#edb64e" stroke-width="6" stroke-linecap="round" transform="rotate(225)"/><path d="M0 -46 L0 -56" stroke="#edb64e" stroke-width="6" stroke-linecap="round" transform="rotate(270)"/><path d="M0 -46 L0 -56" stroke="#edb64e" stroke-width="6" stroke-linecap="round" transform="rotate(315)"/><circle r="37" fill="url(#sun)"/></g><g transform="translate(2 38) scale(.83)">
+ <path d="M37 101C21 101 13 90 14 77C15 64 25 54 40 54C44 37 58 28 75 29C84 15 104 13 117 23C125 29 130 39 130 49C145 52 153 64 152 77C151 92 141 101 125 101Z" fill="url(#back)"/>
+ <path d="M32 113C17 113 8 103 8 90C8 77 19 67 34 66C36 52 49 43 63 44C76 44 86 52 90 62C99 53 113 53 123 61C130 66 133 72 135 78C146 79 153 87 152 97C151 107 141 113 129 113Z" fill="url(#front)"/>
+ <path d="M77 119C64 119 56 110 58 100C59 91 67 85 77 85C81 73 91 68 103 69C115 69 124 78 126 88C137 88 146 95 146 105C146 114 137 119 126 119Z" fill="url(#puff)"/>
+ </g>
+</svg>

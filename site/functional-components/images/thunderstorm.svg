@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="thunderstorm">
+<defs><radialGradient id="sun" cx="32%" cy="25%" r="85%"><stop stop-color="#ffebac"/><stop offset=".42" stop-color="#fbd36b"/><stop offset="1" stop-color="#eaa03b"/></radialGradient>
+
+
+
+
+<linearGradient id="stormBack" x1="0" y1="0" x2=".55" y2="1"><stop stop-color="#dce5ef"/><stop offset="1" stop-color="#7189a7"/></linearGradient>
+<linearGradient id="stormFront" x1=".15" y1="0" x2=".5" y2="1"><stop stop-color="#e9f0f7"/><stop offset=".45" stop-color="#c0d0e1"/><stop offset="1" stop-color="#859fbe"/></linearGradient>
+<linearGradient id="drop" x1=".1" y1="0" x2=".7" y2="1"><stop stop-color="#a6d8ee"/><stop offset="1" stop-color="#4e91c7"/></linearGradient></defs>
+<g transform="translate(4 -4) scale(.95)">
+ <path d="M37 101C21 101 13 90 14 77C15 64 25 54 40 54C44 37 58 28 75 29C84 15 104 13 117 23C125 29 130 39 130 49C145 52 153 64 152 77C151 92 141 101 125 101Z" fill="url(#stormBack)"/>
+ <path d="M32 113C17 113 8 103 8 90C8 77 19 67 34 66C36 52 49 43 63 44C76 44 86 52 90 62C99 53 113 53 123 61C130 66 133 72 135 78C146 79 153 87 152 97C151 107 141 113 129 113Z" fill="url(#stormFront)"/>
+ 
+ </g><path transform="translate(42 125) scale(0.65)" d="M2 -9C1 -5 -7 2 -7 7C-7 12 -3 15 1 15C6 15 10 11 9 6C8 1 4 -6 2 -9Z" fill="url(#drop)"/><path transform="translate(121 125) scale(0.65)" d="M2 -9C1 -5 -7 2 -7 7C-7 12 -3 15 1 15C6 15 10 11 9 6C8 1 4 -6 2 -9Z" fill="url(#drop)"/><path d="M83 94H106L89 119H103L68 151L79 126H64Z" fill="url(#sun)" stroke="#e8b44d" stroke-width=".65" stroke-linejoin="round"/>
+</svg>
