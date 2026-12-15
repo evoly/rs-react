@@ -21,7 +21,7 @@ function setup() {
   return { user, props, input, button, rerender };
 }
 
-describe('SearchBar', () => {
+describe('City submission', () => {
   it('disables search for empty or whitespace-only input', async () => {
     const { user, input, button, props } = setup();
 
@@ -49,7 +49,9 @@ describe('SearchBar', () => {
 
     expect(props.onSearch).toHaveBeenCalledExactlyOnceWith('London');
   });
+});
 
+describe('Search controls', () => {
   it('disables a valid search while loading', async () => {
     const { user, input, button, props, rerender } = setup();
 

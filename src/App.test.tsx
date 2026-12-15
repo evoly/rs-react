@@ -71,7 +71,7 @@ it('starts one location request in Strict Mode and cancels it on unmount', async
   expect(signal?.aborted).toBe(true);
 });
 
-describe('App', () => {
+describe('Current location', () => {
   it('loads the current weather before enabling search', async () => {
     setup();
 
@@ -100,7 +100,9 @@ describe('App', () => {
     expect(await screen.findByText('8°C')).toBeVisible();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
+});
 
+describe('City search', () => {
   it('searches in Fahrenheit and saves the result', async () => {
     vi.mocked(fetchWeatherByCity).mockResolvedValueOnce({
       ...london,

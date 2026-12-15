@@ -5,18 +5,14 @@ import { SearchBar } from './components/SearchBar/SearchBar';
 import { WeatherCard } from './components/WeatherCard/WeatherCard';
 import { SavedLocations } from './components/SavedLocations/SavedLocations.tsx';
 import './app.css';
-import { useSavedLocations } from './hooks/useSavedLocations.ts';
+import { type SavedLocation, useSavedLocations } from './hooks/useSavedLocations.ts';
 
-export function App() {
+function WeatherSearch({ onSave }: { onSave: (location: SavedLocation) => void }) {
   const [weather, setWeather] = useState<CurrentWeather | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [unit, setUnit] = useState<'celsius' | 'fahrenheit'>('celsius');
   const [search, setSearch] = useState<{ city: string; unit: typeof unit } | null>(null);
-  const [shouldThrow, setShouldThrow] = useState(false);
-
-  const { locations, storageError, addLocation, deleteLocation, updateLocation } =
-    useSavedLocations();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -48,6 +44,19 @@ export function App() {
     setSearch({ city, unit });
   };
 
+  return (
+    <>
+      <SearchBar onSearch={handleSearch} loading={loading} unit={unit} onUnitChange={setUnit} />
+      <WeatherCard onSave={onSave} weather={weather} loading={loading} error={error} />
+    </>
+  );
+}
+
+export function App() {
+  const [shouldThrow, setShouldThrow] = useState(false);
+  const { locations, storageError, addLocation, deleteLocation, updateLocation } =
+    useSavedLocations();
+
   if (shouldThrow) {
     throw new Error('Test error boundary');
   }
@@ -55,8 +64,7 @@ export function App() {
   return (
     <main className="app-container">
       <h1>Weather Dashboard</h1>
-      <SearchBar onSearch={handleSearch} loading={loading} unit={unit} onUnitChange={setUnit} />
-      <WeatherCard onSave={addLocation} weather={weather} loading={loading} error={error} />
+      <WeatherSearch onSave={addLocation} />
       <SavedLocations
         locations={locations}
         storageError={storageError}

@@ -31,24 +31,7 @@ export const SearchBar = ({ onSearch, loading, unit, onUnitChange }: SearchBarPr
         placeholder="Enter a city name..."
         disabled={loading}
       />
-      <fieldset className="unit-toggle" aria-label="Temperature unit">
-        <button
-          className={`unit-btn ${unit === 'celsius' ? 'active' : ''}`}
-          type="button"
-          onClick={() => onUnitChange('celsius')}
-          aria-pressed={unit === 'celsius'}
-        >
-          °C
-        </button>
-        <button
-          className={`unit-btn ${unit === 'fahrenheit' ? 'active' : ''}`}
-          type="button"
-          onClick={() => onUnitChange('fahrenheit')}
-          aria-pressed={unit === 'fahrenheit'}
-        >
-          °F
-        </button>
-      </fieldset>
+      <UnitToggle unit={unit} onUnitChange={onUnitChange} />
       <button className="btn-primary" type="submit" disabled={loading || !city.trim()}>
         <svg
           width="14"
@@ -66,3 +49,28 @@ export const SearchBar = ({ onSearch, loading, unit, onUnitChange }: SearchBarPr
     </form>
   );
 };
+
+type UnitToggleProps = Pick<SearchBarProps, 'unit' | 'onUnitChange'>;
+
+function UnitToggle({ unit, onUnitChange }: UnitToggleProps) {
+  return (
+    <fieldset className="unit-toggle" aria-label="Temperature unit">
+      <button
+        className={`unit-btn ${unit === 'celsius' ? 'active' : ''}`}
+        type="button"
+        onClick={() => onUnitChange('celsius')}
+        aria-pressed={unit === 'celsius'}
+      >
+        °C
+      </button>
+      <button
+        className={`unit-btn ${unit === 'fahrenheit' ? 'active' : ''}`}
+        type="button"
+        onClick={() => onUnitChange('fahrenheit')}
+        aria-pressed={unit === 'fahrenheit'}
+      >
+        °F
+      </button>
+    </fieldset>
+  );
+}
