@@ -7,7 +7,8 @@ import ErrorBoundary from './components/ErrorBoundary';
 import { SAVED_LOCATIONS_KEY } from './hooks/useSavedLocations';
 import type { CurrentWeather } from './types/weather';
 
-vi.mock('./api/openMeteo', () => ({
+vi.mock('./api/openMeteo', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./api/openMeteo')>()),
   fetchCurrentLocationWeather: vi.fn(),
   fetchWeatherByCity: vi.fn(),
   fetchWeatherByCoords: vi.fn(),

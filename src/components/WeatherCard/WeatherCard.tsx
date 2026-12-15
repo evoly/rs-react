@@ -1,5 +1,5 @@
 import { type CurrentWeather } from '../../types/weather';
-import { type SavedLocation } from '../../hooks/useSavedLocations';
+import { type SavedLocation, toSavedLocation } from '../../savedLocations';
 interface WeatherCardProps {
   weather: CurrentWeather | null;
   loading: boolean;
@@ -13,15 +13,7 @@ export function WeatherCard({ weather, loading, error, onSave }: WeatherCardProp
   if (!weather) return null;
 
   const handleSaveClick = () => {
-    onSave({
-      city: weather.city,
-      lat: weather.lat,
-      lon: weather.lon,
-      temperature: weather.temperature,
-      weatherType: weather.weatherType,
-      updatedAt: weather.updatedAt ?? new Date().toISOString(),
-      unit: weather.unit,
-    });
+    onSave(toSavedLocation(weather));
   };
 
   return (

@@ -4,6 +4,7 @@ export function useLocalStorage<T>(
   key: string,
   initialValue: T,
   validate?: (parsed: unknown) => parsed is T,
+  deserialize?: (parsed: unknown) => T,
 ) {
   const [storageError, setStorageError] = useState(false);
 
@@ -13,6 +14,7 @@ export function useLocalStorage<T>(
       if (!raw) return initialValue;
 
       const parsed: unknown = JSON.parse(raw);
+      if (deserialize) return deserialize(parsed);
       if (validate && !validate(parsed)) return initialValue;
 
       return parsed as T;
