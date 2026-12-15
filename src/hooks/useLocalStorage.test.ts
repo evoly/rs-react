@@ -7,7 +7,10 @@ const key = 'test-count';
 const isNumber = (value: unknown): value is number => typeof value === 'number';
 
 function setup() {
-  return renderHook(() => useLocalStorage<number>(key, 0, isNumber)).result;
+  const { result } = renderHook(() => useLocalStorage<number>(key, 0, isNumber), {
+    reactStrictMode: true,
+  });
+  return result;
 }
 
 afterEach(() => {
@@ -38,10 +41,26 @@ describe('useLocalStorage reads', () => {
     localStorage.setItem(key, '{');
 
     expect(setup().current[0]).toBe(0);
+    expect(localStorage.getItem(key)).toBe('{');
   });
 });
 
 describe('useLocalStorage writes', () => {
+  it('writes only the final value of a batch in Strict Mode', () => {
+    const write = vi.spyOn(Storage.prototype, 'setItem');
+    const result = setup();
+
+    expect(write).not.toHaveBeenCalled();
+
+    act(() => {
+      result.current[1]((prev) => prev + 1);
+      result.current[1]((prev) => prev + 1);
+    });
+
+    expect(result.current[0]).toBe(2);
+    expect(write).toHaveBeenCalledExactlyOnceWith(key, '2');
+  });
+
   it('persists direct and functional updates', () => {
     const result = setup();
 
@@ -55,7 +74,7 @@ describe('useLocalStorage writes', () => {
     expect(localStorage.getItem(key)).toBe('6');
   });
 
-  it('keeps state after a failed write and clears the error on success', () => {
+  it.each([7, 8])('keeps state on failure and clears the error after saving %i', (next) => {
     const result = setup();
 
     vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -70,9 +89,9 @@ describe('useLocalStorage writes', () => {
     expect(result.current[2]).toBe(true);
     expect(localStorage.getItem(key)).toBeNull();
 
-    act(() => result.current[1](8));
+    act(() => result.current[1](next));
 
     expect(result.current[2]).toBe(false);
-    expect(localStorage.getItem(key)).toBe('8');
+    expect(localStorage.getItem(key)).toBe(String(next));
   });
 });

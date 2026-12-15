@@ -1,4 +1,19 @@
-import { useCallback, useState } from 'react';
+import { startTransition, useCallback, useEffect, useState } from 'react';
+
+interface StorageEntry<T> {
+  value: T;
+  writeKey?: string;
+}
+
+function saveValue(key: string, value: unknown): boolean {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch (e) {
+    console.warn(`Failed to write localStorage key "${key}"`, e);
+    return false;
+  }
+}
 
 export function useLocalStorage<T>(
   key: string,
@@ -8,38 +23,40 @@ export function useLocalStorage<T>(
 ) {
   const [storageError, setStorageError] = useState(false);
 
-  const [storedValue, setStoredValue] = useState<T>(() => {
+  const [entry, setEntry] = useState<StorageEntry<T>>(() => {
     try {
       const raw = window.localStorage.getItem(key);
-      if (!raw) return initialValue;
+      if (!raw) return { value: initialValue };
 
       const parsed: unknown = JSON.parse(raw);
-      if (deserialize) return deserialize(parsed);
-      if (validate && !validate(parsed)) return initialValue;
+      if (deserialize) return { value: deserialize(parsed) };
+      if (validate && !validate(parsed)) return { value: initialValue };
 
-      return parsed as T;
+      return { value: parsed as T };
     } catch (e) {
       console.warn(`Failed to read localStorage key "${key}"`, e);
-      return initialValue;
+      return { value: initialValue };
     }
   });
 
   const setValue = useCallback(
     (value: T | ((prev: T) => T)) => {
-      setStoredValue((prev) => {
-        const nextValue = typeof value === 'function' ? (value as (prev: T) => T)(prev) : value;
-        try {
-          window.localStorage.setItem(key, JSON.stringify(nextValue));
-          setStorageError(false);
-        } catch (e) {
-          console.warn(`Failed to write localStorage key "${key}"`, e);
-          setStorageError(true);
-        }
-        return nextValue;
-      });
+      setEntry((prev) => ({
+        value: typeof value === 'function' ? (value as (prev: T) => T)(prev.value) : value,
+        writeKey: key,
+      }));
     },
     [key],
   );
 
-  return [storedValue, setValue, storageError] as const;
+  useEffect(() => {
+    // Only explicit updates have a write key. Mounting should never overwrite storage.
+    const { writeKey, value } = entry;
+    if (writeKey === undefined) return;
+
+    const saved = saveValue(writeKey, value);
+    startTransition(() => setStorageError(!saved));
+  }, [entry]);
+
+  return [entry.value, setValue, storageError] as const;
 }
