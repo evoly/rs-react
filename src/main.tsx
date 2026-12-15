@@ -13,6 +13,7 @@
  * ===================== /AI-COACH-RULES =====================
  */
 import { StrictMode } from 'react';
+import ErrorBoundary from './components/ErrorBoundary.tsx';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
 
@@ -23,6 +24,8 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </StrictMode>,
 );

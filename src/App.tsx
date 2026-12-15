@@ -12,6 +12,7 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [unit, setUnit] = useState<'celsius' | 'fahrenheit'>('celsius');
+  const [shouldThrow, setShouldThrow] = useState(false);
 
   const { locations, storageError, addLocation, deleteLocation, updateLocation } =
     useSavedLocations();
@@ -37,6 +38,10 @@ export function App() {
     }
   };
 
+  if (shouldThrow) {
+    throw new Error('Test error boundary');
+  }
+
   return (
     <main className="app-container">
       <h1>Weather Dashboard</h1>
@@ -48,6 +53,22 @@ export function App() {
         onDelete={deleteLocation}
         onRefreshed={updateLocation}
       />
+      <button className="boundary-button" type="button" onClick={() => setShouldThrow(true)}>
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          aria-hidden="true"
+        >
+          <rect x="7" y="6" width="10" height="15" rx="5" />
+          <path d="M9 7 6 3m9 4 3-4M7 10 3 8m14 2 4-2M7 14H2m15 0h5M8 18l-5 3m13-3 5 3M7 11h10m-5 0v10" />
+        </svg>
+        Test error boundary
+      </button>
     </main>
   );
 }
